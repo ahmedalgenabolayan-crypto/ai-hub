@@ -1,0 +1,25 @@
+{
+  "name": "ai-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI HUB - multi-model AI chat platform (Gemini, OpenAI, Claude)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "echo \"(no linter configured)\""
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "better-sqlite3": "^11.10.0",
+    "next": "15.5.31",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "engines": {
+    "node": ">=18.18"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
