@@ -12,6 +12,5 @@ RUN npm run build
 ENV NODE_ENV=production
 ENV PORT=3000
 ENV AI_HUB_DATA_DIR=/data
-VOLUME ["/data"]
 EXPOSE 3000
 CMD ["npm", "start"]
