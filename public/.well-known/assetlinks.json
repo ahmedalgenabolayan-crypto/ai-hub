@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.sonvet.twa",
+      "sha256_cert_fingerprints": ["yn5SPjjqhz9EvTKbjexxGc1m8igLYOzlZ+uQ2EdsgRk="]
+    }
+  }
+]
