@@ -9,7 +9,7 @@ export default async function AppLayout({ children }) {
   const user = await requireUser();
   const lang = await getLang();
   const theme = await getTheme();
-  const providers = listProviders().map(publicProvider);
+  const providers = (await listProviders()).map(publicProvider);
   return (
     <AppShell user={user} lang={lang} theme={theme} providers={providers}>
       {children}

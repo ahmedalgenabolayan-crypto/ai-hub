@@ -17,12 +17,12 @@ export async function POST(req) {
   if (!EMAIL_RE.test(email)) return NextResponse.json({ error: 'errEmail' }, { status: 400 });
   if (password.length < 8) return NextResponse.json({ error: 'errShort' }, { status: 400 });
 
-  const exists = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+  const exists = await db.prepare('SELECT id FROM users WHERE email = ?').get(email);
   if (exists) return NextResponse.json({ error: 'errExists' }, { status: 409 });
 
-  const role = countUsers() === 0 ? 'admin' : 'user';
+  const role = (await countUsers()) === 0 ? 'admin' : 'user';
   const id = newId('u_');
-  db.prepare('INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
+  await db.prepare('INSERT INTO users (id, email, name, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)').run(
     id,
     email,
     name,
@@ -31,7 +31,7 @@ export async function POST(req) {
     new Date().toISOString()
   );
 
-  const sessionId = createSession(id);
+  const sessionId = await createSession(id);
   await setSessionCookie(sessionId);
   return NextResponse.json({ ok: true, user: { id, email, name, role } });
 }

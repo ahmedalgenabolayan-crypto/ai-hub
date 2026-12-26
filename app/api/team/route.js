@@ -27,36 +27,35 @@ export async function POST(req) {
   if (!prompt) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
   if (prompt.length > 8000) return NextResponse.json({ error: 'too_long' }, { status: 400 });
 
-  const all = listProviders();
+  const all = await listProviders();
   const connected = all.filter(isConnected);
   if (connected.length === 0) return NextResponse.json({ error: 'no_providers' }, { status: 400 });
 
   const now = new Date().toISOString();
   let conv = null;
   if (body.conversationId) {
-    conv = db
-      .prepare('SELECT * FROM conversations WHERE id = ? AND user_id = ? AND kind = ?')
+    conv = await db.prepare('SELECT * FROM conversations WHERE id = ? AND user_id = ? AND kind = ?')
       .get(String(body.conversationId), user.id, 'team');
   }
   if (!conv) {
     const id = newId('c_');
-    db.prepare(
+    await db.prepare(
       'INSERT INTO conversations (id, user_id, title, provider_key, model, kind, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
     ).run(id, user.id, prompt.slice(0, 90), 'team', 'team', 'team', now, now);
     conv = { id };
   }
 
-  db.prepare(
+  await db.prepare(
     'INSERT INTO messages (id, conversation_id, role, content, provider_key, model, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
   ).run(newId('m_'), conv.id, 'user', prompt, 'team', 'team', now);
 
-  const priorContext = db
+  const priorRows = await db
     .prepare(
       `SELECT role, content FROM messages WHERE conversation_id = ? AND error IS NULL AND content <> ''
         ORDER BY created_at ASC, rowid ASC LIMIT 12`
     )
-    .all(conv.id)
-    .map((m) => ({ role: m.role, content: m.content }));
+    .all(conv.id);
+  const priorContext = priorRows.map((m) => ({ role: m.role, content: m.content }));
 
   const baseMessages = [{ role: 'system', content: systemPrompt(lang) }, ...priorContext];
 
@@ -68,21 +67,21 @@ export async function POST(req) {
   );
 
   const runId = newId('r_');
-  db.prepare(
+  await db.prepare(
     'INSERT INTO team_runs (id, conversation_id, prompt, created_at) VALUES (?, ?, ?, ?)'
   ).run(runId, conv.id, prompt, now);
 
   const answers = [];
-  settled.forEach((res, i) => {
+  for (const [i, res] of settled.entries()) {
     const p = connected[i];
     if (res.status === 'fulfilled') {
       const { out } = res.value;
       const cost = estimateCost(out.model, out.usage.in, out.usage.out);
-      db.prepare(
+      await db.prepare(
         `INSERT INTO team_answers (id, run_id, provider_key, model, content, error, tokens_in, tokens_out, cost, latency_ms, created_at)
          VALUES (?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, ?)`
       ).run(newId('ta_'), runId, p.key, out.model, out.text, out.usage.in, out.usage.out, cost, out.latencyMs, new Date().toISOString());
-      db.prepare(
+      await db.prepare(
         `INSERT INTO messages (id, conversation_id, role, content, provider_key, model, tokens_in, tokens_out, cost, latency_ms, created_at)
          VALUES (?, ?, 'assistant', ?, ?, ?, ?, ?, ?, ?, ?)`
       ).run(newId('m_'), conv.id, out.text, p.key, out.model, out.usage.in, out.usage.out, cost, out.latencyMs, new Date().toISOString());
@@ -99,13 +98,13 @@ export async function POST(req) {
       });
     } else {
       const message = res.reason?.message || 'Provider error';
-      db.prepare(
+      await db.prepare(
         `INSERT INTO team_answers (id, run_id, provider_key, model, content, error, created_at)
          VALUES (?, ?, ?, ?, NULL, ?, ?)`
       ).run(newId('ta_'), runId, p.key, p.default_model, message, new Date().toISOString());
       answers.push({ providerKey: p.key, label: p.label, model: p.default_model, content: null, error: message, cost: 0, latencyMs: 0 });
     }
-  });
+  }
 
   const successful = answers.filter((a) => !a.error);
   const judgePool = connected.filter((p) => p.kind !== 'demo');
@@ -143,21 +142,21 @@ export async function POST(req) {
         latencyMs: out.latencyMs,
         error: null,
       };
-      db.prepare(
+      await db.prepare(
         'UPDATE team_runs SET judge_key = ?, judge_model = ?, final_answer = ? WHERE id = ?'
       ).run(judgeProvider.key, out.model, out.text, runId);
-      db.prepare(
+      await db.prepare(
         `INSERT INTO messages (id, conversation_id, role, content, provider_key, model, tokens_in, tokens_out, cost, latency_ms, created_at)
          VALUES (?, ?, 'assistant', ?, ?, ?, ?, ?, ?, ?, ?)`
       ).run(newId('m_'), conv.id, out.text, judgeProvider.key, out.model, out.usage.in, out.usage.out, cost, out.latencyMs, new Date().toISOString());
     } catch (e) {
       const message = e?.message || 'Judge error';
-      db.prepare('UPDATE team_runs SET judge_key = ?, judge_error = ? WHERE id = ?').run(judgeProvider.key, message, runId);
+      await db.prepare('UPDATE team_runs SET judge_key = ?, judge_error = ? WHERE id = ?').run(judgeProvider.key, message, runId);
       judge = { providerKey: judgeProvider.key, label: judgeProvider.label, model: judgeProvider.default_model, content: null, error: message, cost: 0 };
     }
   }
 
-  db.prepare('UPDATE conversations SET updated_at = ? WHERE id = ?').run(new Date().toISOString(), conv.id);
+  await db.prepare('UPDATE conversations SET updated_at = ? WHERE id = ?').run(new Date().toISOString(), conv.id);
 
   return NextResponse.json({
     ok: true,

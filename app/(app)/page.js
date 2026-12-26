@@ -12,11 +12,10 @@ export default async function HomePage() {
   const user = await requireUser();
   const lang = await getLang();
   const tr = t(lang);
-  const providers = listProviders().map(publicProvider);
+  const providers = (await listProviders()).map(publicProvider);
   const connected = providers.filter((p) => p.connected);
 
-  const stats = db
-    .prepare(
+  const stats = await db.prepare(
       `SELECT
         (SELECT COUNT(*) FROM conversations WHERE user_id = @u) AS conversations,
         (SELECT COUNT(*) FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE c.user_id = @u) AS messages,

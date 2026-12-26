@@ -20,7 +20,7 @@ export async function POST(req) {
   }
   if (!rec || rec.resetAt <= now) attempts.set(email, { count: 0, resetAt: now + 5 * 60 * 1000 });
 
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  const user = await db.prepare('SELECT * FROM users WHERE email = ?').get(email);
   if (!user || !verifyPassword(password, user.password_hash)) {
     const r = attempts.get(email);
     r.count += 1;
@@ -28,7 +28,7 @@ export async function POST(req) {
   }
 
   attempts.delete(email);
-  const sessionId = createSession(user.id);
+  const sessionId = await createSession(user.id);
   await setSessionCookie(sessionId);
   return NextResponse.json({ ok: true, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
 }

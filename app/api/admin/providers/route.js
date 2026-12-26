@@ -16,10 +16,10 @@ export async function POST(req) {
   const action = String(body.action || '');
 
   if (action === 'toggle') {
-    const p = getProvider(String(body.key || ''));
+    const p = await getProvider(String(body.key || ''));
     if (!p) return NextResponse.json({ error: 'unknown_provider' }, { status: 404 });
-    db.prepare('UPDATE providers SET enabled = ? WHERE key = ?').run(p.enabled === 1 ? 0 : 1, p.key);
-    return NextResponse.json({ ok: true, provider: publicProvider(getProvider(p.key)) });
+    await db.prepare('UPDATE providers SET enabled = ? WHERE key = ?').run(p.enabled === 1 ? 0 : 1, p.key);
+    return NextResponse.json({ ok: true, provider: publicProvider(await getProvider(p.key)) });
   }
 
   if (action === 'add') {
@@ -31,16 +31,16 @@ export async function POST(req) {
     if (!label || !key) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
     if (!/^[a-z0-9_-]{2,32}$/.test(key)) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
     if (!KINDS.includes(kind)) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
-    if (getProvider(key)) return NextResponse.json({ error: 'errExists' }, { status: 409 });
+    if (await getProvider(key)) return NextResponse.json({ error: 'errExists' }, { status: 409 });
 
     const fallbackModel =
       model ||
       (kind === 'gemini' ? 'gemini-3.8-flash' : kind === 'openai' ? 'gpt-6-luna' : 'claude-sonnet-5-6');
-    db.prepare(
+    await db.prepare(
       `INSERT INTO providers (key, label, kind, default_model, api_key, base_url, enabled, builtin, requires_key, created_at)
        VALUES (?, ?, ?, ?, NULL, ?, 1, 0, ?, ?)`
     ).run(key, label, kind, fallbackModel, baseUrl || null, kind === 'demo' ? 0 : 1, new Date().toISOString());
-    return NextResponse.json({ ok: true, provider: publicProvider(getProvider(key)) });
+    return NextResponse.json({ ok: true, provider: publicProvider(await getProvider(key)) });
   }
 
   return NextResponse.json({ error: 'invalid_input' }, { status: 400 });

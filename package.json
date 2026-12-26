@@ -10,6 +10,7 @@
     "lint": "echo \"(no linter configured)\""
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "bcryptjs": "^3.0.2",
     "better-sqlite3": "^11.10.0",
     "next": "15.5.31",

@@ -9,20 +9,19 @@ export default async function TeamPage({ searchParams }) {
   const sp = (await searchParams) || {};
   const user = await requireUser();
   const lang = await getLang();
-  const providers = listProviders().map(publicProvider);
+  const providers = (await listProviders()).map(publicProvider);
 
   let conversation = null;
   let runs = [];
   const cid = typeof sp.c === 'string' ? sp.c : null;
 
   if (cid) {
-    const conv = db.prepare('SELECT * FROM conversations WHERE id = ? AND user_id = ? AND kind = ?').get(cid, user.id, 'team');
+    const conv = await db.prepare('SELECT * FROM conversations WHERE id = ? AND user_id = ? AND kind = ?').get(cid, user.id, 'team');
     if (conv) {
       conversation = { id: conv.id, title: conv.title };
       const labels = Object.fromEntries(providers.map((p) => [p.key, p.label]));
-      const runRows = db.prepare('SELECT * FROM team_runs WHERE conversation_id = ? ORDER BY created_at ASC').all(conv.id);
-      const answerRows = db
-        .prepare('SELECT * FROM team_answers WHERE run_id IN (SELECT id FROM team_runs WHERE conversation_id = ?)')
+      const runRows = await db.prepare('SELECT * FROM team_runs WHERE conversation_id = ? ORDER BY created_at ASC').all(conv.id);
+      const answerRows = await db.prepare('SELECT * FROM team_answers WHERE run_id IN (SELECT id FROM team_runs WHERE conversation_id = ?)')
         .all(conv.id);
       runs = runRows.map((r) => ({
         id: r.id,

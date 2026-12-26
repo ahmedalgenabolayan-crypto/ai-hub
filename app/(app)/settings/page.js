@@ -10,7 +10,7 @@ export default async function SettingsPage() {
   const user = await requireUser();
   const lang = await getLang();
   const tr = t(lang);
-  const providers = listProviders().map((p) => {
+  const providers = (await listProviders()).map((p) => {
     const pub = publicProvider(p);
     return { ...pub, keyTail: p.api_key ? p.api_key.slice(-4) : null };
   });

@@ -13,10 +13,10 @@ export async function POST(req) {
   const next = String(body.next || '');
   if (next.length < 8) return NextResponse.json({ error: 'errShort' }, { status: 400 });
 
-  const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(user.id);
+  const row = await db.prepare('SELECT password_hash FROM users WHERE id = ?').get(user.id);
   if (!row || !verifyPassword(current, row.password_hash)) {
     return NextResponse.json({ error: 'wrongPassword' }, { status: 400 });
   }
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), user.id);
+  await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), user.id);
   return NextResponse.json({ ok: true });
 }

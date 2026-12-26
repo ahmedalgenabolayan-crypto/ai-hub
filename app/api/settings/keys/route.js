@@ -12,16 +12,16 @@ export async function POST(req) {
 
   const body = await req.json().catch(() => ({}));
   const key = String(body.providerKey || '');
-  const provider = getProvider(key);
+  const provider = await getProvider(key);
   if (!provider) return NextResponse.json({ error: 'unknown_provider' }, { status: 404 });
 
   const model = String(body.model || '').trim();
   if (body.removeKey) {
-    db.prepare('UPDATE providers SET api_key = NULL WHERE key = ?').run(key);
+    await db.prepare('UPDATE providers SET api_key = NULL WHERE key = ?').run(key);
   } else if (typeof body.apiKey === 'string' && body.apiKey.trim()) {
-    db.prepare('UPDATE providers SET api_key = ? WHERE key = ?').run(body.apiKey.trim(), key);
+    await db.prepare('UPDATE providers SET api_key = ? WHERE key = ?').run(body.apiKey.trim(), key);
   }
-  if (model) db.prepare('UPDATE providers SET default_model = ? WHERE key = ?').run(model, key);
+  if (model) await db.prepare('UPDATE providers SET default_model = ? WHERE key = ?').run(model, key);
 
-  return NextResponse.json({ ok: true, provider: publicProvider(getProvider(key)) });
+  return NextResponse.json({ ok: true, provider: publicProvider(await getProvider(key)) });
 }

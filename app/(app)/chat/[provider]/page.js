@@ -13,22 +13,22 @@ export default async function ChatPage({ params, searchParams }) {
   const user = await requireUser();
   const lang = await getLang();
 
-  const row = getProvider(providerKey);
+  const row = await getProvider(providerKey);
   if (!row) notFound();
 
-  const providers = listProviders().map(publicProvider);
+  const providers = (await listProviders()).map(publicProvider);
   let conversation = null;
   let messages = [];
 
   const cid = typeof sp.c === 'string' ? sp.c : null;
   if (cid) {
-    const conv = db.prepare('SELECT * FROM conversations WHERE id = ? AND user_id = ?').get(cid, user.id);
+    const conv = await db.prepare('SELECT * FROM conversations WHERE id = ? AND user_id = ?').get(cid, user.id);
     if (conv) {
       conversation = { id: conv.id, title: conv.title };
-      messages = db
+      const msgRows = await db
         .prepare('SELECT * FROM messages WHERE conversation_id = ? ORDER BY created_at ASC, rowid ASC')
-        .all(conv.id)
-        .map(toMessage);
+        .all(conv.id);
+      messages = msgRows.map(toMessage);
     }
   }
 

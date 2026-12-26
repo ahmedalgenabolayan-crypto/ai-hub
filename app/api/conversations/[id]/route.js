@@ -9,8 +9,8 @@ export async function DELETE(_req, { params }) {
   const user = await currentUser();
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   const { id } = await params;
-  const conv = db.prepare('SELECT id FROM conversations WHERE id = ? AND user_id = ?').get(id, user.id);
+  const conv = await db.prepare('SELECT id FROM conversations WHERE id = ? AND user_id = ?').get(id, user.id);
   if (!conv) return NextResponse.json({ error: 'not_found' }, { status: 404 });
-  db.prepare('DELETE FROM conversations WHERE id = ?').run(id);
+  await db.prepare('DELETE FROM conversations WHERE id = ?').run(id);
   return NextResponse.json({ ok: true });
 }

@@ -10,10 +10,9 @@ export default async function HistoryPage() {
   const user = await requireUser();
   const lang = await getLang();
   const tr = t(lang);
-  const labels = Object.fromEntries(listProviders().map((p) => [p.key, p.label]));
+  const labels = Object.fromEntries((await listProviders()).map((p) => [p.key, p.label]));
 
-  const rows = db
-    .prepare(
+  const rows = await db.prepare(
       `SELECT c.*,
               (SELECT COUNT(*) FROM messages m WHERE m.conversation_id = c.id) AS message_count,
               (SELECT COALESCE(SUM(m.cost), 0) FROM messages m WHERE m.conversation_id = c.id) AS cost

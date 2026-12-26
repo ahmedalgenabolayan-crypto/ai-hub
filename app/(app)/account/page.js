@@ -12,8 +12,7 @@ export default async function AccountPage() {
   const lang = await getLang();
   const theme = await getTheme();
   const tr = t(lang);
-  const stats = db
-    .prepare(
+  const stats = await db.prepare(
       `SELECT (SELECT COUNT(*) FROM conversations WHERE user_id = @u) AS conversations,
               (SELECT COUNT(*) FROM messages m JOIN conversations c ON c.id = m.conversation_id WHERE c.user_id = @u) AS messages`
     )
