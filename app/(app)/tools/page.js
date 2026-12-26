@@ -48,6 +48,21 @@ export default async function ToolsIndexPage() {
           </Link>
         ))}
       </div>
+
+      <div className="grid cols-3" style={{ marginTop: 18 }}>
+        <Link href="/tools/instinct" className="card tool-card">
+          <span className="tool-icon"><Icon name="spark" /></span>
+          <span className="tool-title">Instinct</span>
+          <span className="tool-desc">
+            {lang === 'ar'
+              ? 'مساعد بيدير التطبيق من بره: التعديلات والنشر والمفاتيح. مش مزود موديلات، فمفيش مفتاح ولا محادثة هنا.'
+              : 'An assistant that runs this app from outside: changes, deploys and keys. Not a model provider, so there is no key and no chat here.'}
+          </span>
+          <span className="badge warn" style={{ alignSelf: 'flex-start' }}>
+            {lang === 'ar' ? 'مش مزود موديلات' : 'not a model provider'}
+          </span>
+        </Link>
+      </div>
     </div>
   );
 }

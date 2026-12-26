@@ -87,6 +87,10 @@ export default function AppShell({ user, lang, theme, providers = [], children }
               <span className={`nav-dot ${p.connected ? 'on' : 'off'}`} />
             </Link>
           ))}
+          <Link href="/tools/instinct" className="nav-item">
+            <Icon name="spark" size={15} />
+            <span style={{ fontSize: 13 }}>Instinct</span>
+          </Link>
         </div>
 
         <div className="sidebar-foot">
