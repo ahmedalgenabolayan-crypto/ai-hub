@@ -25,6 +25,13 @@ export default async function ToolsIndexPage() {
     { href: '/tools/plan', icon: 'team', title: tr('plan'), desc: tr('planSub'), cap: 'plan' },
     { href: '/tools/search', icon: 'globe', title: tr('search'), desc: tr('searchSub'), cap: 'search' },
     { href: '/tools/capafy', icon: 'lock', title: tr('capafy'), desc: tr('capafySub'), cap: 'capafy' },
+    {
+      href: 'https://labs.google/flow',
+      external: true,
+      icon: 'bolt',
+      title: tr('flow'),
+      desc: tr('flowSub'),
+    },
   ];
 
   const ready = (cap) => CAPABILITIES[cap].kinds.some((k) => connectedKinds.has(k));
@@ -37,16 +44,31 @@ export default async function ToolsIndexPage() {
         <p className="page-sub">{tr('toolsSub')}</p>
       </div>
       <div className="grid cols-3">
-        {items.map((item) => (
-          <Link key={item.href} href={item.href} className="card tool-card">
-            <span className="tool-icon"><Icon name={item.icon} /></span>
-            <span className="tool-title">{item.title}</span>
-            <span className="tool-desc">{item.desc}</span>
-            <span className={`badge ${stateOf(item.cap) === 'ready' ? 'ok' : 'warn'}`} style={{ alignSelf: 'flex-start' }}>
-              {stateOf(item.cap) === 'ready' ? 'ready' : tr(stateOf(item.cap))}
-            </span>
-          </Link>
-        ))}
+        {items.map((item) =>
+          item.external ? (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="card tool-card"
+            >
+              <span className="tool-icon"><Icon name={item.icon} /></span>
+              <span className="tool-title">{item.title}</span>
+              <span className="tool-desc">{item.desc}</span>
+              <span className="badge" style={{ alignSelf: 'flex-start' }}>{tr('browserTool')}</span>
+            </a>
+          ) : (
+            <Link key={item.href} href={item.href} className="card tool-card">
+              <span className="tool-icon"><Icon name={item.icon} /></span>
+              <span className="tool-title">{item.title}</span>
+              <span className="tool-desc">{item.desc}</span>
+              <span className={`badge ${stateOf(item.cap) === 'ready' ? 'ok' : 'warn'}`} style={{ alignSelf: 'flex-start' }}>
+                {stateOf(item.cap) === 'ready' ? 'ready' : tr(stateOf(item.cap))}
+              </span>
+            </Link>
+          )
+        )}
       </div>
 
       <div className="grid cols-3" style={{ marginTop: 18 }}>
