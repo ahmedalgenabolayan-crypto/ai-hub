@@ -27,6 +27,7 @@ export default async function ToolsIndexPage() {
   ];
 
   const ready = (cap) => CAPABILITIES[cap].kinds.some((k) => connectedKinds.has(k));
+  const stateOf = (cap) => (ready(cap) ? 'ready' : CAPABILITIES[cap].kinds.length === 0 ? 'unavailable' : 'needsKey');
 
   return (
     <div className="content">
@@ -40,8 +41,8 @@ export default async function ToolsIndexPage() {
             <span className="tool-icon"><Icon name={item.icon} /></span>
             <span className="tool-title">{item.title}</span>
             <span className="tool-desc">{item.desc}</span>
-            <span className={`badge ${ready(item.cap) ? 'ok' : 'warn'}`} style={{ alignSelf: 'flex-start' }}>
-              {ready(item.cap) ? 'ready' : tr('unavailable')}
+            <span className={`badge ${stateOf(item.cap) === 'ready' ? 'ok' : 'warn'}`} style={{ alignSelf: 'flex-start' }}>
+              {stateOf(item.cap) === 'ready' ? 'ready' : tr(stateOf(item.cap))}
             </span>
           </Link>
         ))}
