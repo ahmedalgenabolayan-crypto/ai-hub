@@ -24,6 +24,7 @@ export default async function ToolsIndexPage() {
     { href: '/tools/code', icon: 'chart', title: tr('code'), desc: tr('codeSub'), cap: 'code' },
     { href: '/tools/plan', icon: 'team', title: tr('plan'), desc: tr('planSub'), cap: 'plan' },
     { href: '/tools/search', icon: 'globe', title: tr('search'), desc: tr('searchSub'), cap: 'search' },
+    { href: '/tools/capafy', icon: 'lock', title: tr('capafy'), desc: tr('capafySub'), cap: 'capafy' },
   ];
 
   const ready = (cap) => CAPABILITIES[cap].kinds.some((k) => connectedKinds.has(k));

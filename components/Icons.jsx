@@ -20,6 +20,7 @@ const P = {
   close: <><path d="M6 6l12 12" /><path d="M18 6 6 18" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9S14.6 18.4 12 21c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3Z" /></>,
   bolt: <path d="M13.5 3 5 14h5.5L9.5 21 19 10h-5.8l.3-7Z" />,
+  lock: <><rect x="4.5" y="10.5" width="15" height="10" rx="2.2" /><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" /></>,
 };
 
 export function Icon({ name, size = 18, className = '' }) {
