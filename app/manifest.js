@@ -1,8 +1,10 @@
+import { APP_NAME, APP_DESCRIPTION_AR } from '@/lib/brand';
+
 export default function manifest() {
   return {
-    name: 'AI HUB — محادثة متعددة الموديلات',
-    short_name: 'AI HUB',
-    description: 'جيميني وأوبن إيه آي وكلود في مكان واحد: محادثة، مقارنة إجابات، وسجل محفوظ.',
+    name: `${APP_NAME} — محادثة متعددة الموديلات`,
+    short_name: APP_NAME,
+    description: APP_DESCRIPTION_AR,
     id: '/',
     start_url: '/',
     scope: '/',

@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Icon } from './Icons';
 import { t } from '@/lib/i18n';
+import { APP_INITIALS } from '@/lib/brand';
 
 function setPref(name, value) {
   document.cookie = `${name}=${value}; path=/; max-age=31536000; samesite=lax`;
@@ -59,7 +60,7 @@ export default function AppShell({ user, lang, theme, providers = [], children }
       {open && <div className="scrim" onClick={() => setOpen(false)} />}
       <aside className={`sidebar ${open ? 'open' : ''}`}>
         <Link href="/" className="brand">
-          <span className="brand-mark">AI</span>
+          <span className="brand-mark">{APP_INITIALS}</span>
           <span>
             <span className="brand-name">{tr('appName')}</span>
             <span className="brand-sub" style={{ display: 'block' }}>{tr('tagline')}</span>

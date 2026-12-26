@@ -2,13 +2,14 @@ import './globals.css';
 import { getLang, getTheme } from '@/lib/prefs';
 import { dirFor } from '@/lib/i18n';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
+import { APP_NAME, APP_DESCRIPTION } from '@/lib/brand';
 
 export const metadata = {
-  title: 'AI HUB',
-  description: 'Multi-model AI chat: Gemini, OpenAI and Claude in one place.',
+  title: APP_NAME,
+  description: APP_DESCRIPTION,
   manifest: '/manifest.webmanifest',
-  applicationName: 'AI HUB',
-  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: 'AI HUB' },
+  applicationName: APP_NAME,
+  appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: APP_NAME },
   icons: {
     icon: [{ url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
     apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180' }],

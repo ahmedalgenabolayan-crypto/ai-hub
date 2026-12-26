@@ -1,3 +1,4 @@
+import { APP_NAME } from '@/lib/brand';
 import Link from 'next/link';
 
 export default function NotFound() {
@@ -8,7 +9,7 @@ export default function NotFound() {
         <p className="muted" style={{ marginBottom: 16 }}>
           الصفحة غير موجودة · Page not found
         </p>
-        <Link className="btn primary" href="/">AI HUB</Link>
+        <Link className="btn primary" href="/">{APP_NAME}</Link>
       </div>
     </div>
   );
