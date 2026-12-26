@@ -27,6 +27,7 @@ export default async function HomePage() {
 
   const tools = [
     { href: chatHref, icon: 'chat', title: tr('toolChatTitle'), desc: tr('toolChatDesc') },
+    { href: '/tools', icon: 'spark', title: tr('toolsHubTitle'), desc: tr('toolsHubDesc') },
     { href: '/team', icon: 'team', title: tr('toolTeamTitle'), desc: tr('toolTeamDesc') },
     { href: '/history', icon: 'history', title: tr('toolHistoryTitle'), desc: tr('toolHistoryDesc') },
     { href: '/settings', icon: 'key', title: tr('toolSettingsTitle'), desc: tr('toolSettingsDesc') },

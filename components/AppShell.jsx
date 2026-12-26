@@ -26,6 +26,7 @@ export default function AppShell({ user, lang, theme, providers = [], children }
   const nav = [
     { href: '/', label: tr('home'), icon: 'home' },
     { href: chatHref, label: tr('chat'), icon: 'chat', match: '/chat' },
+    { href: '/tools', label: tr('tools'), icon: 'spark', match: '/tools' },
     { href: '/team', label: tr('team'), icon: 'team' },
     { href: '/history', label: tr('history'), icon: 'history' },
     { href: '/account', label: tr('account'), icon: 'account' },
@@ -41,6 +42,7 @@ export default function AppShell({ user, lang, theme, providers = [], children }
 
   const titleMap = [
     ['/chat', tr('chat')],
+    ['/tools', tr('tools')],
     ['/team', tr('team')],
     ['/history', tr('history')],
     ['/account', tr('account')],

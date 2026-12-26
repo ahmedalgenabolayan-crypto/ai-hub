@@ -1,0 +1,51 @@
+import Link from 'next/link';
+import { requireUser } from '@/lib/auth';
+import { getLang } from '@/lib/prefs';
+import { tt } from '@/lib/toolStrings';
+import { listProviders, publicProvider } from '@/lib/db';
+import { CAPABILITIES } from '@/lib/capabilities';
+import { Icon } from '@/components/Icons';
+
+export const dynamic = 'force-dynamic';
+
+export default async function ToolsIndexPage() {
+  await requireUser();
+  const lang = await getLang();
+  const tr = tt(lang);
+  const providers = (await listProviders()).map(publicProvider);
+  const connectedKinds = new Set(providers.filter((p) => p.connected).map((p) => p.kind));
+
+  const items = [
+    { href: '/tools/images', icon: 'spark', title: tr('images'), desc: tr('imagesSub'), cap: 'image' },
+    { href: '/tools/video', icon: 'bolt', title: tr('video'), desc: tr('videoSub'), cap: 'video' },
+    { href: '/tools/speech', icon: 'globe', title: tr('speech'), desc: tr('speechSub'), cap: 'tts' },
+    { href: '/tools/documents', icon: 'history', title: tr('documents'), desc: tr('documentsSub'), cap: 'documents' },
+    { href: '/tools/writing', icon: 'chat', title: tr('writing'), desc: tr('writingSub'), cap: 'writing' },
+    { href: '/tools/code', icon: 'chart', title: tr('code'), desc: tr('codeSub'), cap: 'code' },
+    { href: '/tools/plan', icon: 'team', title: tr('plan'), desc: tr('planSub'), cap: 'plan' },
+    { href: '/tools/search', icon: 'globe', title: tr('search'), desc: tr('searchSub'), cap: 'search' },
+  ];
+
+  const ready = (cap) => CAPABILITIES[cap].kinds.some((k) => connectedKinds.has(k));
+
+  return (
+    <div className="content">
+      <div className="page-head">
+        <h1 className="section-title">{tr('tools')}</h1>
+        <p className="page-sub">{tr('toolsSub')}</p>
+      </div>
+      <div className="grid cols-3">
+        {items.map((item) => (
+          <Link key={item.href} href={item.href} className="card tool-card">
+            <span className="tool-icon"><Icon name={item.icon} /></span>
+            <span className="tool-title">{item.title}</span>
+            <span className="tool-desc">{item.desc}</span>
+            <span className={`badge ${ready(item.cap) ? 'ok' : 'warn'}`} style={{ alignSelf: 'flex-start' }}>
+              {ready(item.cap) ? 'ready' : tr('unavailable')}
+            </span>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}

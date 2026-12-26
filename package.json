@@ -14,6 +14,7 @@
     "bcryptjs": "^3.0.2",
     "better-sqlite3": "^11.10.0",
     "next": "15.5.31",
+    "pdf-parse": "^1.1.1",
     "react": "19.1.1",
     "react-dom": "19.1.1"
   },
