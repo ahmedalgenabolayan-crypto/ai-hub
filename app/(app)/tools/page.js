@@ -32,6 +32,15 @@ export default async function ToolsIndexPage() {
       title: tr('flow'),
       desc: tr('flowSub'),
     },
+    {
+      href: '/tools/instinct',
+      icon: 'spark',
+      title: 'Instinct',
+      desc: lang === 'ar'
+        ? 'مساعد بيدير التطبيق من بره: التعديلات والنشر والمفاتيح. مش مزود موديلات، فمفيش مفتاح ولا محادثة هنا.'
+        : 'An assistant that runs this app from outside: changes, deploys and keys. Not a model provider, so there is no key and no chat here.',
+      badge: lang === 'ar' ? 'مش مزود موديلات' : 'not a model provider',
+    },
   ];
 
   const ready = (cap) => CAPABILITIES[cap].kinds.some((k) => connectedKinds.has(k));
@@ -63,28 +72,14 @@ export default async function ToolsIndexPage() {
               <span className="tool-icon"><Icon name={item.icon} /></span>
               <span className="tool-title">{item.title}</span>
               <span className="tool-desc">{item.desc}</span>
-              <span className={`badge ${stateOf(item.cap) === 'ready' ? 'ok' : 'warn'}`} style={{ alignSelf: 'flex-start' }}>
-                {stateOf(item.cap) === 'ready' ? 'ready' : tr(stateOf(item.cap))}
+              <span className={`badge ${item.badge ? 'warn' : stateOf(item.cap) === 'ready' ? 'ok' : 'warn'}`} style={{ alignSelf: 'flex-start' }}>
+                {item.badge || (stateOf(item.cap) === 'ready' ? 'ready' : tr(stateOf(item.cap)))}
               </span>
             </Link>
           )
         )}
       </div>
 
-      <div className="grid cols-3" style={{ marginTop: 18 }}>
-        <Link href="/tools/instinct" className="card tool-card">
-          <span className="tool-icon"><Icon name="spark" /></span>
-          <span className="tool-title">Instinct</span>
-          <span className="tool-desc">
-            {lang === 'ar'
-              ? 'مساعد بيدير التطبيق من بره: التعديلات والنشر والمفاتيح. مش مزود موديلات، فمفيش مفتاح ولا محادثة هنا.'
-              : 'An assistant that runs this app from outside: changes, deploys and keys. Not a model provider, so there is no key and no chat here.'}
-          </span>
-          <span className="badge warn" style={{ alignSelf: 'flex-start' }}>
-            {lang === 'ar' ? 'مش مزود موديلات' : 'not a model provider'}
-          </span>
-        </Link>
-      </div>
     </div>
   );
 }
