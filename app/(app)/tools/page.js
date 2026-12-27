@@ -62,14 +62,14 @@ export default async function ToolsIndexPage() {
               rel="noreferrer noopener"
               className="card tool-card"
             >
-              <span className="tool-icon"><Icon name={item.icon} /></span>
+              <span className="tool-icon"><Icon name={item.icon} size={22} /></span>
               <span className="tool-title">{item.title}</span>
               <span className="tool-desc">{item.desc}</span>
               <span className="badge" style={{ alignSelf: 'flex-start' }}>{tr('browserTool')}</span>
             </a>
           ) : (
             <Link key={item.href} href={item.href} className="card tool-card">
-              <span className="tool-icon"><Icon name={item.icon} /></span>
+              <span className="tool-icon"><Icon name={item.icon} size={22} /></span>
               <span className="tool-title">{item.title}</span>
               <span className="tool-desc">{item.desc}</span>
               <span className={`badge ${item.badge ? 'warn' : stateOf(item.cap) === 'ready' ? 'ok' : 'warn'}`} style={{ alignSelf: 'flex-start' }}>
